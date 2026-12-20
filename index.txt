@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five on the Forks</title>
+<meta name="description" content="Five on the Forks. The daily team word game.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffd21f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23ffd21f'/%3E%3Crect x='10' y='10' width='44' height='44' rx='6' fill='%231452c2'/%3E%3Ctext x='32' y='46' font-family='Arial,sans-serif' font-size='36' font-weight='700' text-anchor='middle' fill='%23fff'%3E5%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+
+<script>
+// =====================================================================
+// SETUP: paste your two Supabase values between the quotes below.
+//   url = the Project URL            (looks like https://abcdefgh.supabase.co)
+//   key = the Publishable key        (starts with sb_publishable_)
+// Both values are safe to show in a public page. Never paste a secret key here.
+// =====================================================================
+window.FOTF_CONFIG = {
+  url: 'https://cuhgtnijmbcztwqzznoa.supabase.co',
+  key: 'sb_publishable_EK4PwPkQWUBlN8gNBpW9nQ_4u3uaUiV'
+};
+</script>
+
+<style>
+:root{color-scheme:light;--bg:#ffd21f;--ink:#1d1f22;--soft:#4a4320;--tile:#fffdf3;--edge:#1d1f22;--faint:#c9b347;--key:#fff6cf;--keyink:#1d1f22;--hit:#1452c2;--near:#7a3fc6;--miss:#55575c;--card:#fffdf3;--stripe:#1d1f22;--bad:#a3261e;--row:#fff1b8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2a2408;--ink:#fff4cc;--soft:#d8c98a;--tile:#3a320f;--edge:#8a7726;--faint:#5a4c16;--key:#4d4214;--keyink:#fff4cc;--hit:#3d7bea;--near:#9a62e6;--miss:#191603;--card:#332c0c;--stripe:#120f02;--bad:#ff9a8f;--row:#453b12}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2a2408;--ink:#fff4cc;--soft:#d8c98a;--tile:#3a320f;--edge:#8a7726;--faint:#5a4c16;--key:#4d4214;--keyink:#fff4cc;--hit:#3d7bea;--near:#9a62e6;--miss:#191603;--card:#332c0c;--stripe:#120f02;--bad:#ff9a8f;--row:#453b12}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;overflow:hidden}
+body{margin:0;position:fixed;top:0;left:0;right:0;height:var(--vh,100%);background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+input{font:inherit;color:var(--ink);user-select:text;-webkit-user-select:text}
+.stripe{height:6px;flex:none;background:repeating-linear-gradient(-45deg,var(--stripe) 0 12px,transparent 12px 24px)}
+header{flex:none;display:flex;align-items:center;gap:8px;padding:4px max(12px,env(safe-area-inset-right)) 2px max(12px,env(safe-area-inset-left));max-width:560px;width:100%;margin:0 auto}
+header svg.truck{height:30px;width:auto;flex:none;overflow:visible}
+h1{font:400 clamp(17px,5.4vw,22px)/1.05 "Saira Stencil One",Impact,sans-serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.round{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:var(--card);font-weight:800;font-size:20px;flex:none;display:grid;place-items:center;padding:0}
+.round svg{width:18px;height:18px}
+#bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:560px;width:100%;margin:0 auto;min-height:24px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));font-weight:700;font-size:14px;color:var(--soft)}
+#who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .time{flex:none}
+#clock{color:var(--ink);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;padding:2px 10px 0}
+#wrap{flex:1 1 0;min-height:0;width:100%;display:grid;place-items:center;position:relative}
+#board{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:repeat(5,var(--t,56px));gap:6px}
+.tile{height:var(--t,56px);display:grid;place-items:center;background:var(--tile);border:2px solid var(--faint);border-radius:6px;font-weight:800;font-size:calc(var(--t,56px)*.52);text-transform:uppercase;position:relative;box-shadow:0 4px 0 -1px var(--faint)}
+.tile.on{border-color:var(--edge);box-shadow:0 4px 0 -1px var(--edge);animation:pop .1s}
+.tile[data-s]{color:#fff;border-color:transparent;box-shadow:0 4px 0 -1px rgba(0,0,0,.35)}
+.tile[data-s=hit]{background:var(--hit)}.tile[data-s=near]{background:var(--near)}.tile[data-s=miss]{background:var(--miss)}
+.flip{animation:flip .5s ease both}
+.shake{animation:shake .4s}
+.bounce .tile{animation:hop .5s ease both}
+.wait .tile.on{opacity:.55}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes flip{50%{transform:rotateX(90deg)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes hop{40%{transform:translateY(-14px)}}
+#toast{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:3}
+#toast.show{opacity:1}
+#kb{flex:none;width:100%;max-width:520px;padding:6px 0 max(14px,env(safe-area-inset-bottom));display:grid;gap:6px}
+.kr{display:flex;gap:5px;justify-content:center}
+.k{flex:1 1 0;max-width:46px;height:var(--kh,48px);border:0;border-radius:7px;background:var(--key);color:var(--keyink);font-weight:800;font-size:18px;text-transform:uppercase;box-shadow:0 3px 0 rgba(0,0,0,.25);padding:0}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.k.wide{flex:1.6 1 0;max-width:72px;font-size:13px}
+.k svg{width:24px;height:24px;vertical-align:middle}
+.k[data-s]{color:#fff}.k[data-s=hit]{background:var(--hit)}.k[data-s=near]{background:var(--near)}.k[data-s=miss]{background:var(--miss);opacity:.85}
+.half{flex:.5 1 0}
+.veil{position:fixed;top:0;left:0;right:0;height:var(--vh,100%);background:rgba(20,18,6,.55);display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:5}
+.veil.open{display:flex}
+.veil.high{align-items:flex-start}
+.card{background:var(--card);color:var(--ink);width:100%;max-width:420px;border-radius:14px;padding:22px 20px max(20px,env(safe-area-inset-bottom));border-top:10px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--stripe) 0 10px,#ffd21f 10px 20px) 10;max-height:100%;overflow:auto}
+.card h2{font:400 32px/1.05 "Saira Stencil One",Impact,sans-serif;margin:0 0 6px}
+.card h3{font:800 15px/1.2 Archivo,sans-serif;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.card p{margin:0 0 14px;color:var(--soft)}
+.card p.sum{color:var(--ink);font-weight:800;font-size:18px}
+.card p:empty{display:none}
+.word{display:flex;gap:6px;margin:4px 0 18px}
+.word span{width:44px;height:44px;display:grid;place-items:center;border-radius:6px;background:var(--hit);color:#fff;font-weight:800;font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-bottom:16px}
+.stats b{display:block;font-size:28px;line-height:1.1}
+.stats span{font-size:13px;color:var(--soft)}
+.dist{display:grid;gap:4px;margin-bottom:18px;font-size:14px;font-weight:700}
+.dist div{display:flex;align-items:center;gap:8px}
+.dist i{display:block;background:var(--miss);color:#fff;font-style:normal;padding:2px 8px;border-radius:4px;text-align:right;min-width:26px}
+.dist i.now{background:var(--hit)}
+.go{width:100%;height:54px;border:0;border-radius:10px;background:var(--hit);color:#fff;font-weight:800;font-size:18px}
+.go.alt{background:transparent;color:var(--ink);border:2px solid var(--ink);margin-top:10px}
+.go:disabled{opacity:.6;cursor:default}
+.ex{display:flex;gap:5px;margin:6px 0 4px}
+.ex span{width:38px;height:38px;display:grid;place-items:center;border-radius:5px;border:2px solid var(--faint);background:var(--tile);font-weight:800}
+.ex span[data-s]{color:#fff;border-color:transparent}
+.ex span[data-s=hit]{background:var(--hit)}.ex span[data-s=near]{background:var(--near)}.ex span[data-s=miss]{background:var(--miss)}
+.card ul{padding-left:20px;margin:0 0 16px}
+.field{display:block;margin:0 0 12px;font-weight:700;font-size:14px}
+.field input{display:block;width:100%;height:50px;margin-top:4px;padding:0 12px;border:2px solid var(--edge);border-radius:8px;background:var(--tile);font-size:18px;font-weight:700}
+.card p.err{color:var(--bad);font-weight:700;min-height:1.4em;margin:0 0 10px}
+.card ul.lb{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:4px}
+.lb li{display:grid;grid-template-columns:24px minmax(0,1fr) auto 58px;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--row);font-weight:700}
+.lb li.me{box-shadow:inset 0 0 0 2px var(--hit)}
+.lb li.none{display:block;font-weight:500;color:var(--soft)}
+.lb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .tm{text-align:right;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{flex:1;height:42px;border-radius:8px;border:2px solid var(--ink);background:transparent;font-weight:800}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.link{background:none;border:0;padding:0;text-decoration:underline;font-weight:700;color:var(--ink)}
+.small{font-size:13px}
+#lift{transition:transform .9s cubic-bezier(.4,1.4,.5,1)}
+.won #lift{transform:translateY(-16px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header>
+<svg class="truck" viewBox="0 0 120 80" aria-hidden="true">
+ <ellipse cx="62" cy="77" rx="56" ry="3" fill="rgba(0,0,0,.2)"/>
+ <rect x="88" y="6" width="5" height="68" rx="1" fill="#2b2e33"/>
+ <rect x="95" y="6" width="3" height="68" fill="#4a4e55"/>
+ <g id="lift">
+  <rect x="96" y="52" width="22" height="3.5" fill="#2b2e33"/>
+  <rect x="96" y="66" width="22" height="3.5" fill="#2b2e33"/>
+  <rect x="96" y="40" width="3" height="30" fill="#2b2e33"/>
+  <rect x="99" y="47" width="19" height="5" fill="#b98a4a"/><rect x="99" y="47" width="19" height="1.5" fill="#d9a865"/>
+  <rect x="101" y="30" width="16" height="17" rx="1" fill="#e9dcc0" stroke="#8a7a5a" stroke-width="1"/>
+  <path d="M101 36h16" stroke="#8a7a5a" stroke-width="1"/>
+ </g>
+ <path d="M30 22h34l6 18h16v26H14V44q0-6 6-8l10-2z" fill="#7c8288"/>
+ <path d="M14 56h72v10H14z" fill="#4e5359"/>
+ <path d="M30 22h34l6 18H36z" fill="#cfe2ff" opacity=".85"/>
+ <path d="M28 8h40v4H32l-2 24h-4z" fill="#2b2e33"/>
+ <path d="M64 10h4l6 30h-4z" fill="#2b2e33"/>
+ <rect x="6" y="40" width="12" height="20" rx="2" fill="#ef7d1a"/>
+ <rect x="20" y="44" width="62" height="5" fill="#ef7d1a"/>
+ <circle cx="30" cy="66" r="11" fill="#1d1f22"/><circle cx="30" cy="66" r="5" fill="#9aa0a8"/>
+ <circle cx="76" cy="68" r="9" fill="#1d1f22"/><circle cx="76" cy="68" r="4" fill="#9aa0a8"/>
+ <rect x="47" y="2" width="5" height="6" rx="2" fill="#ef7d1a"/>
+</svg>
+<h1>Five on the Forks</h1>
+<button class="round" id="lbbtn" aria-label="Team board"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.5" y="12" width="5.5" height="9.5" rx="1"/><rect x="9.25" y="3" width="5.5" height="18.5" rx="1"/><rect x="16" y="8" width="5.5" height="13.5" rx="1"/></svg></button>
+<button class="round" id="help" aria-label="How to play">?</button>
+</header>
+<div id="bar"><span id="who"></span><span class="time">Time <span id="clock">0:00</span></span></div>
+<main>
+<div id="wrap"><div id="toast" role="status" aria-live="polite"></div><div id="board" aria-label="Guess board"></div></div>
+<div id="kb" aria-label="Keyboard"></div>
+</main>
+
+<div class="veil high" id="sign"><div class="card" role="dialog" aria-labelledby="signh">
+<h2 id="signh">Join the team</h2>
+<p>One word a day, the same for everyone. Type the team code and your name to play.</p>
+<form id="signf" autocomplete="off">
+<label class="field">Team code<input id="code" type="text" maxlength="40" autocapitalize="characters" autocorrect="off" spellcheck="false" required></label>
+<label class="field">Your name<input id="name" type="text" maxlength="24" autocapitalize="words" autocorrect="off" spellcheck="false" required></label>
+<p class="small">Use the same name every day. It shows on the team board.</p>
+<p class="err" id="signerr" role="alert"></p>
+<button class="go" id="signgo" type="submit">Join</button>
+</form>
+</div></div>
+
+<div class="veil" id="ready"><div class="card" role="dialog" aria-labelledby="readyh">
+<h2 id="readyh">Today's word</h2>
+<p id="readyp"></p>
+<ul>
+<li>Everyone gets the same word.</li>
+<li>You get one go each day, with six tries.</li>
+<li>The clock starts when you press Start. It stops when you find the word. It keeps running if you close the page.</li>
+</ul>
+<button class="go" id="startgo">Start the clock</button>
+<button class="go alt" id="readylb">See the team board</button>
+<p class="small" style="margin:14px 0 0"><button class="link" id="readyhow">How to play</button></p>
+</div></div>
+
+<div class="veil" id="end"><div class="card" role="dialog" aria-labelledby="endh">
+<h2 id="endh">Nice work</h2><p id="endp"></p>
+<div class="word" id="endw"></div>
+<p class="sum" id="endsum"></p>
+<h3>Today's team board</h3>
+<ul class="lb" id="endlb"></ul>
+<p id="endnote" class="small"></p>
+<h3>Your record</h3>
+<div class="stats" id="stats"></div>
+<div class="dist" id="dist"></div>
+<p id="next"></p>
+<button class="go" id="endok">Close</button>
+</div></div>
+
+<div class="veil" id="lbv"><div class="card" role="dialog" aria-labelledby="lbh">
+<h2 id="lbh">Team board</h2>
+<div class="tabs"><button id="tabt" aria-pressed="true">Today</button><button id="taby" aria-pressed="false">Yesterday</button></div>
+<p id="lbp"></p>
+<ul class="lb" id="lbl"></ul>
+<p id="lbnote" class="small"></p>
+<button class="go" id="lbok">Close</button>
+</div></div>
+
+<div class="veil" id="how"><div class="card" role="dialog" aria-labelledby="howh">
+<h2 id="howh">How to play</h2>
+<p>Guess the hidden five-letter word in six tries. Every hidden word comes from forklifts, warehouses or service work. After each guess, the tiles change colour.</p>
+<div class="ex"><span data-s="hit">B</span><span>R</span><span>A</span><span>K</span><span>E</span></div>
+<p><strong>Blue:</strong> the letter is in the word and in the right place.</p>
+<div class="ex"><span>L</span><span data-s="near">E</span><span>V</span><span>E</span><span>R</span></div>
+<p><strong>Purple:</strong> the letter is in the word, but in a different place.</p>
+<div class="ex"><span>C</span><span>H</span><span>A</span><span data-s="miss">I</span><span>N</span></div>
+<p><strong>Dark grey:</strong> the letter is not in the word.</p>
+<p>There is one word each day. It changes at midnight, Bangkok time. The team board shows the number of tries and the time for each player.</p>
+<p class="small" id="me"></p>
+<p style="font-size:13px;margin:0 0 12px">Version 6, team edition</p><button class="go" id="ok">OK</button>
+</div></div>
+
+<div class="veil" id="oops"><div class="card" role="alertdialog" aria-labelledby="oopsh">
+<h2 id="oopsh">No connection</h2>
+<p id="oopsp">The game cannot reach the server. Check your connection, then try again.</p>
+<button class="go" id="retry">Try again</button>
+</div></div>
+
+<script>
+{
+const CFG=window.FOTF_CONFIG||{};
+const API=String(CFG.url||'').trim().replace(/\/+$/,''),KEY=String(CFG.key||'').trim();
+const VALID=new Set(`abide about above abuse acorn actor acute adapt added admit adopt adore adult after again agent agony agree ahead aisle alarm album alert alien align alike alive alley allow alone along alter amber among ample angel anger angle angry ankle annoy apart apple apply apron arena argue arise arose array arrow ashes aside asset attic audio audit avail avoid awake award aware awful axles badge badly bagel baked baker basic basin basis batch bathe beach beads beans beard beast began begin begun beige being belly below belts bench berry bikes bills birds birth bites black blade blame bland blank blast blaze bleed blend bless blind blink bliss block blond blood bloom blown blues bluff blunt blurt blush board boast boats bolts bones bonus books boost booth boots bored bossy bound bowls boxer boxes brace braid brain brake brand brass brave bread break breed brick bride brief brine bring brink brisk broad broil broke brook broom broth brown brush buddy budge build built bulky bully bumps bunch burst buyer cabin cable cakes calls camel camps canal candy canoe cards cargo carry carts carve cases catch cause cells cents chain chair chalk chant chaos charm chart chase cheap cheat check cheek cheer chess chest chick chief child chill china chips chirp chock choir choke chord chore chose chunk cider cigar cinch civil claim clamp clash clasp class claws clean clear clerk click cliff climb clock close cloth cloud clump clung coach coast coats cocoa coins comet comic coral corny couch cough could count court cover crack craft crane crash crate crawl crazy cream creek creep crest crime crisp crops cross crowd crown crude cruel crumb crush cubic curly curve cyber cycle daily dairy daisy dance darts dated dealt death debut decay decor decoy delay dense dents depot depth desks diary digit diner dingy dirty disco ditch dizzy dodge doing dolls donor doors doubt dough dozed dozen draft drags drain drama drank drape drawl drawn dread dream dress dried drift drill drink drive drops drove drown drums dunes dusty dwarf dying eager eagle early earth easel eaten ebony edges eerie eight elbow elder elect elite elves email ember empty endow enemy enjoy enter entry envoy epoch equal equip erase error erupt essay evade event every evoke exact excel exile exist exits expel extra fable faced facet facts fails faint fairy faith fakes falls false fancy fangs farms fatal fated fault feast feeds feels fence ferry fetch fever fewer fiber fibre field fiery fifth fifty fight filth final finch finds fines fires firms first fishy fists fixed flags flair flaky flame flank flare flash flask fleet flesh flick flies fling flint flips flirt float flock flood floor flora floss flour flown fluid flute foamy focus foggy folks fonts foods fools force forge forks forms forth forts forty forum found foyer frail frame fraud freak frees fresh fried frill frisk frogs front frost froth frown froze fruit fudge fully fumes fungi funky funny furry fussy fuzzy gains gales gamer games gases gates gauge gazed gears gecko geese genre germs ghost giant giddy gifts gills given gland glare glass gleam glide glint globe gloom glory glove glows glued gnome goals goats going goose gorge gowns grabs grace grade grain grand grant grape grass grate grave gravy graze great greed green greet grids grief grill grime grind grins gripe grips groan groom gross group grove growl grown grunt guard guess guest guide guilt gulps gummy gusts habit hairy halls hands handy hangs happy hardy harms harsh hasty hatch hated haunt haven hawks heads heals heaps hears heart heats heavy hedge hefty heirs hello helps hence herbs herds hikes hills hinge hints hippo hitch hives hoard hobby hoist holds holes holly homes honey hooks hoops hoped hopes horns horse hosts hotel hound hours house hover howls human humid humor hunts hurry husky hyena icing icons ideal idiom igloo image imply inbox index infer ingot inlet inner input irony issue items ivory jaunt jeans jelly jerky jetty jewel jiffy joint jokes jolly joust judge juice jumbo jumps jumpy karma kayak keeps kicks kings kites kitty knack kneel knees knelt knife knobs knock knots known koala label labor lakes lamps lanes lanky lapse large laser lasso latch later lathe laugh lawns layer leafy leaks leans leaps learn lease least leave ledge legal lemon level lever lifts light lilac limbs limes limit lined linen liner lines lingo links lions lists lived liver lives llama loads lobby local locks lodge lofty logic logos loops loose lorry lotus lousy lover lower loyal lucky lumps lunar lunch lunge lurch lying lyric magic major maker mango manor maple march marks marsh masks mason match mates mauve maybe mayor meals meant meaty medal media melon melts mends menus mercy merit messy metal meter metre midst might miles mills mimic mince minds mines minor minty minus mirth misty mitts mixed model moist moldy money month moose moral mossy motel moths motor motto mound mount mourn mouse mouth movie muddy mummy munch mural murky mushy music nails naked names nanny nasty navel needs nerve nests never newly nifty night ninja ninth noble nodes noise north notch noted notes novel nudge nurse nutty oasis ocean oddly offer often olive omega onion onset opens opera opted orbit order organ other otter ought ounce outer ovens overt owing owner oxide paced packs pages pains paint pairs palms panel panic pansy pants paper parks parts party pasta pasty patch paths pause paved peace peach peaks pearl pears pecks pedal peels peers penne penny perch perky pesky petal petty phase phone phony photo piano picks piece piety piles pills pilot pinch pines pinky pints pipes pitch pivot pixel pizza place plaid plain plane plank plans plant plate plays plaza plead pleat plots plugs plump plums plush poems poets point poise poker polar polls ponds poppy porch posed poses posts pouch pound pours power prank prawn press price pride prime print prior prize probe proof props proud prove prowl prune pulse pumps punch punks pupil puppy purse quack quail qualm quart queen query quest queue quick quiet quill quilt quirk quite quote raced races racks radar radio rafts rails rains rainy raise raked rally ramps ranch range ranks rapid rated rates ratio raven razor reach react reads ready realm rebel recap reeds reels refer reign reins relax relay remix renew rents repay reply rests rhino rhyme rider ridge rifle right rigid rings rinse riots ripen risen risky rival river roads roams roast robes robot rocks rocky rodeo roles rolls roofs rooms roomy roots ropes roses rotor rouge rough round route rowdy royal rugby ruins ruled ruler rules rural rusty sadly sails saint salad salon salty sandy satin sauce sauna saved saves savvy scale scare scarf scene scoop scope score scorn scout scrap screw scrub seals seams seats seeds seize sells sends sense serve seven shade shady shaft shake shaky shall shame shape share shark sharp shawl sheds sheep sheet shelf shell shift shine shiny ships shirt shock shoes shoot shops shore short shout shown shrub shrug sided sides siege sighs sight signs silky silly since sinks siren sites sixth sixty sized skate skids skies skill skirt skull slack slain slang slant slaps slash sleek sleep sleet slept slice slick slide slime slimy sling slips slope slots slump slush smack small smart smash smear smell smile smoke snack snail snake snare sneak sniff snore snowy soaks soapy socks soggy soils solar solid solve songs sonic sorry sound soups south space spade spare spark spawn speak spear specs speed spell spend spent spice spied spike spill spine spite split spoil spoke spoon sport spots spout spray sprig spurs squad squat squid stack staff stage stain stair stake stall stamp stand stare stars start state stays steak steal steam steel steep steer stems steps stern stews stick stiff still sting stink stock stomp stone stood stool stork storm story stout stove strap straw stray strip strum strut stuck study stuff stunt style sugar suite sulky sunny super surge swamp swans swaps swarm swear sweat sweep sweet swell swept swift swing swirl sword syrup tabby table tacky tails taken talks tally talon tamed tango tanks taped tapes tardy tasks taste tasty taunt teach teams tears tease teeth tempo tends tenor tents terms tests thank theme there thick thief thing think third thorn those three threw throw thumb thyme tidal tiger tight tiles tilts timer tipsy tired title toads toast today token tones tools tooth topaz topic torch total touch tough tours towel tower towns toxic trace track trade trail train trait trays tread treat treks trend trial tribe trick tried trims trios trips troop trout truck truly trunk trust truth tulip tummy tunes turns tusks tutor tweed twice twigs twins twist tyres ultra uncle under union unity until unzip upper upset urban usage usher usual utter vague valid value valve vault vents venue verbs verge verse video vigor vines vinyl viola virus visit vista vital vivid vocal voice volts voter vowel wafer wagon waist waits walks walls waltz wands wants wards warms warns waste watch water waves waxed weary weave wedge weeds weeks weigh weird wells whale wharf wheat wheel where which whiff while whirl whisk white whole whose wider width wield wills winch winds windy wines wings wiped wipes wired wires witch wives woken woman women woods wordy works world worms worry worse worst worth would wound wreck wring wrist write wrong wrote yacht yards yarns yawns yearn years yeast yells yield young youth yummy zebra zesty zones`.split(/\s+/));
+const $=id=>document.getElementById(id);
+const board=$('board'),kb=$('kb'),toastEl=$('toast');
+const store={get(k,d){try{const v=localStorage.getItem('fotf_team_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('fotf_team_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('fotf_team_'+k)}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NAMES={h:'hit',n:'near',m:'miss'};
+const VEILS=['sign','ready','end','lbv','how','oops'];
+let S={status:'none',guesses:[],scores:[],elapsed:0},cur='',busy=false,token=store.get('token',null),lastLoad=0;
+
+// ---------- server ----------
+async function rpc(fn,args){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
+  try{
+    const r=await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(args),signal:ctl.signal});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return await r.json();
+  }finally{clearTimeout(t)}
+}
+function open(id){VEILS.forEach(v=>$(v).classList.toggle('open',v===id))}
+function shut(id){$(id).classList.remove('open')}
+function isOpen(id){return $(id).classList.contains('open')}
+function anyOpen(){return VEILS.some(isOpen)}
+function oops(msg){$('oopsp').textContent=msg||'The game cannot reach the server. Check your connection, then try again.';open('oops')}
+function signOut(){token=null;store.del('token');stopClock();clearInterval(nextT);S={status:'none',guesses:[],scores:[],elapsed:0};cur='';busy=false;document.body.classList.remove('won');drawBoard();drawKeys();showClock();$('who').textContent='';$('signerr').textContent='';open('sign');setTimeout(()=>$('code').focus(),50)}
+function gone(st){if(st&&st.ok===false&&st.error==='signin'){signOut();return true}return false}
+
+// ---------- board and keys ----------
+function drawBoard(){
+  board.innerHTML=Array.from({length:6},(_,r)=>`<div class="row" id="r${r}">${Array.from({length:5},(_,c)=>`<div class="tile" id="t${r}${c}"></div>`).join('')}</div>`).join('');
+  S.guesses.forEach((g,r)=>{const sc=S.scores[r]||'';[...g].forEach((ch,c)=>{const t=$('t'+r+c);t.textContent=ch;if(NAMES[sc[c]])t.dataset.s=NAMES[sc[c]]})});
+  paintRow();
+}
+function paintRow(){
+  const r=S.guesses.length;if(r>5)return;
+  for(let c=0;c<5;c++){const t=$('t'+r+c);t.textContent=cur[c]||'';t.classList.toggle('on',!!cur[c])}
+}
+const ROWS=['qwertyuiop','asdfghjkl','zxcvbnm'];
+const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 5h12v14H8l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg>';
+function drawKeys(){
+  kb.innerHTML=ROWS.map((row,i)=>`<div class="kr">${i===1?'<span class="half"></span>':''}${i===2?'<button class="k wide" data-k="enter">Enter</button>':''}${[...row].map(ch=>`<button class="k" data-k="${ch}" id="key-${ch}">${ch}</button>`).join('')}${i===2?`<button class="k wide" data-k="back" aria-label="Delete">${BACK}</button>`:''}${i===1?'<span class="half"></span>':''}</div>`).join('');
+  paintKeys();
+}
+function paintKeys(){
+  const rank={m:1,n:2,h:3},best={};
+  S.guesses.forEach((g,r)=>{const sc=S.scores[r]||'';[...g].forEach((ch,i)=>{if(rank[sc[i]]&&(!best[ch]||rank[sc[i]]>rank[best[ch]]))best[ch]=sc[i]})});
+  document.querySelectorAll('.k[id]').forEach(k=>{const s=best[k.dataset.k];if(s)k.dataset.s=NAMES[s];else delete k.dataset.s});
+}
+let tt;
+function toast(msg,ms=1800){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),ms)}
+function size(){
+  const w=$('wrap'),W=w.clientWidth,H=w.clientHeight;
+  const t=Math.floor(Math.max(18,Math.min((W-24)/5,(H-30-4)/6,62)));
+  document.documentElement.style.setProperty('--t',t+'px');
+}
+
+// ---------- clock ----------
+let tick,base=0,t0=0,nextT,nextAt=0;
+function fmt(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x}
+function showClock(){$('clock').textContent=fmt(S.status==='playing'?base+(performance.now()-t0)/1000:base)}
+function stopClock(){clearInterval(tick);tick=null}
+function runClock(){stopClock();base=Number(S.elapsed)||0;t0=performance.now();showClock();if(S.status==='playing')tick=setInterval(showClock,500)}
+
+// ---------- game ----------
+function over(){return S.status==='won'||S.status==='lost'}
+function apply(st){
+  S=st;cur='';busy=false;lastLoad=performance.now();
+  $('wrap').classList.remove('wait');
+  $('who').textContent='Day '+S.day_no+' · '+S.name;
+  $('me').textContent='';
+  const who=document.createTextNode('You play as '+S.name+'. '),out=document.createElement('button');
+  out.className='link';out.textContent='Sign out';out.addEventListener('click',signOut);
+  $('me').append(who,out);
+  document.body.classList.toggle('won',S.status==='won');
+  drawBoard();drawKeys();size();runClock();setNext();
+  if(S.status==='new'){$('readyp').textContent='Day '+S.day_no+'. Ready, '+S.name+'?';open('ready')}
+  else if(over())showEnd();
+  else VEILS.forEach(shut);
+}
+async function load(quiet){
+  if(!/^https:\/\/.+/.test(API)||!KEY||/PASTE/.test(API+KEY)){$('oopsh').textContent='Set-up is not finished';$('retry').hidden=true;return oops('The Supabase address and key are not in the page yet. Add them near the top of index.html.')}
+  if(!token)return signOut();
+  try{
+    const st=await rpc('fotf_state',{p_token:token});
+    if(gone(st))return;
+    if(!st.ok)throw new Error(st.error);
+    if(quiet&&st.date===S.date&&st.status===S.status&&st.guesses.length===S.guesses.length){S.elapsed=st.elapsed;S.next_in=st.next_in;lastLoad=performance.now();runClock();setNext();return}
+    apply(st);
+  }catch(e){if(!quiet)oops()}
+}
+function press(k){
+  if(busy||S.status!=='playing')return;
+  if(k==='enter')return submit();
+  if(k==='back'){cur=cur.slice(0,-1);return paintRow()}
+  if(/^[a-z]$/.test(k)&&cur.length<5){cur+=k;paintRow()}
+}
+function shake(){const row=$('r'+S.guesses.length);if(!row)return;row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake')}
+async function submit(){
+  if(cur.length<5){toast('Five letters, please');return shake()}
+  if(!VALID.has(cur)){toast('Not in the word list');return shake()}
+  const r=S.guesses.length,g=cur;let st;
+  busy=true;$('wrap').classList.add('wait');
+  try{st=await rpc('fotf_guess',{p_token:token,p_guess:g})}
+  catch(e){busy=false;$('wrap').classList.remove('wait');toast('No connection. Press Enter again.',2600);return}
+  $('wrap').classList.remove('wait');
+  if(gone(st))return;
+  if(!st.ok){busy=false;if(st.error==='not_started'){toast('A new day has started',2600);return load()}toast('That guess did not go through. Try again.',2600);return}
+  if(st.date!==S.date||st.guesses.length!==r+1||st.guesses[r]!==g)return apply(st);
+  const sc=st.scores[r];
+  S=st;cur='';
+  const step=reduce?0:280;
+  for(let c=0;c<5;c++){
+    const t=$('t'+r+c);t.classList.remove('on');t.textContent=g[c];
+    if(!reduce){t.style.animationDelay=(c*step)+'ms';t.classList.add('flip')}
+    setTimeout(()=>{t.dataset.s=NAMES[sc[c]]},c*step+(reduce?0:250));
+  }
+  if(over())runClock();
+  setTimeout(()=>{busy=false;paintKeys();finish()},reduce?0:4*step+520);
+}
+function finish(){
+  if(!over()){paintRow();return}
+  const won=S.status==='won';
+  if(won){document.body.classList.add('won');if(!reduce){const row=$('r'+(S.guesses.length-1));if(row)row.classList.add('bounce')}}
+  setTimeout(showEnd,won&&!reduce?1100:500);
+}
+const CHEERS=['First lift. Unbelievable!','Brilliant, two tries.','Great work, three tries.','Nicely done in four.','Good save in five.','Phew, made it on the last try.'];
+function showEnd(){
+  const won=S.status==='won',st=S.stats||{played:0,won:0,streak:0,best:0,dist:[0,0,0,0,0,0]},n=S.guesses.length;
+  $('endh').textContent=won?'Load lifted':'Out of tries';
+  $('endp').textContent=won?CHEERS[n-1]:'Better luck tomorrow. The word was:';
+  $('endw').innerHTML=[...String(S.answer||'')].map(ch=>`<span>${ch.toUpperCase()}</span>`).join('');
+  $('endsum').textContent=won?'Your time: '+fmt(S.elapsed)+' with '+n+(n===1?' try':' tries'):'';
+  $('stats').innerHTML=[[st.played,'Played'],[(st.played?Math.round(st.won/st.played*100):0)+'%','Won'],[st.streak,'Streak'],[st.best,'Best streak']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const max=Math.max(1,...st.dist);
+  $('dist').innerHTML=st.dist.map((x,i)=>`<div>${i+1}<i class="${won&&i===n-1?'now':''}" style="width:${Math.max(8,x/max*100)}%">${x}</i></div>`).join('');
+  open('end');fillBoard(null,$('endlb'),$('endnote'),null);
+}
+
+// ---------- team board ----------
+function cell(text,cls){const s=document.createElement('span');if(cls)s.className=cls;s.textContent=text;return s}
+function dayBefore(d){const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10)}
+let lbReq=0;
+async function fillBoard(date,list,note,head){
+  const my=++lbReq;
+  list.textContent='';list.append(Object.assign(document.createElement('li'),{className:'none',textContent:'Loading the board...'}));
+  if(note)note.textContent='';if(head)head.textContent='';
+  let b;
+  try{b=await rpc('fotf_board',{p_token:token,p_date:date})}catch(e){b=null}
+  if(my!==lbReq)return;
+  if(gone(b))return;
+  list.textContent='';
+  if(!b||!b.ok){list.append(Object.assign(document.createElement('li'),{className:'none',textContent:'The board did not load. Try again later.'}));return}
+  if(head)head.textContent='Day '+b.day_no+(b.answer&&!b.is_today?'. The word was '+String(b.answer).toUpperCase()+'.':b.is_today?'. Fastest solve at the top.':'.');
+  if(!b.rows.length)list.append(Object.assign(document.createElement('li'),{className:'none',textContent:b.is_today?'No finishers yet. Be the first.':'Nobody played on this day.'}));
+  let rank=0;
+  b.rows.forEach(r=>{
+    const li=document.createElement('li');if(r.me)li.className='me';
+    li.append(cell(r.won?String(++rank):'-'),cell(r.name,'nm'),cell((r.won?r.guesses:'X')+'/6'),cell(r.won?fmt(r.seconds):'-','tm'));
+    list.append(li);
+  });
+  if(note&&b.playing>0)note.textContent=b.playing+(b.playing===1?' player is':' players are')+' still on the clock.';
+}
+function showBoard(y){
+  $('tabt').setAttribute('aria-pressed',String(!y));$('taby').setAttribute('aria-pressed',String(!!y));
+  open('lbv');fillBoard(y&&S.date?dayBefore(S.date):null,$('lbl'),$('lbnote'),$('lbp'));
+}
+function back(){if(S.status==='new')open('ready');else VEILS.forEach(shut)}
+
+// ---------- next word countdown ----------
+function setNext(){
+  clearInterval(nextT);nextAt=performance.now()+Math.max(5,Number(S.next_in)||0)*1000;
+  const show=()=>{
+    const left=(nextAt-performance.now())/1000;
+    if(left<=0){clearInterval(nextT);$('next').textContent='A new word is ready.';if(token&&!busy)load();return}
+    $('next').textContent='Next word in '+fmt(left)+'.';
+  };
+  show();nextT=setInterval(show,1000);
+}
+
+// ---------- events ----------
+kb.addEventListener('click',e=>{const b=e.target.closest('.k');if(b){press(b.dataset.k);b.blur()}});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(isOpen('how')){if(e.key==='Enter'||e.key==='Escape'){back();e.preventDefault()}return}
+  if(isOpen('lbv')){if(e.key==='Escape'){back();e.preventDefault()}return}
+  if(anyOpen())return;
+  if(e.key==='Enter'){e.preventDefault();press('enter')}
+  else if(e.key==='Backspace'){press('back')}
+  else if(/^[a-zA-Z]$/.test(e.key))press(e.key.toLowerCase());
+});
+$('signf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const code=$('code').value.trim(),name=$('name').value.trim().replace(/\s+/g,' ');
+  if(!code){$('signerr').textContent='Type the team code.';return}
+  if(name.length<2){$('signerr').textContent='Type your name.';return}
+  $('signgo').disabled=true;$('signerr').textContent='';
+  try{
+    const r=await rpc('fotf_join',{p_code:code,p_name:name});
+    if(r.ok){token=r.token;store.set('token',token);$('code').value='';shut('sign');await load()}
+    else $('signerr').textContent=r.error==='code'?'That team code is not correct.':r.error==='name'?'Use a name of 2 to 24 characters.':r.error==='full'?'The player list is full. Tell the organiser.':'Sign-in did not work. Try again.';
+  }catch(err){$('signerr').textContent='No connection. Try again.'}
+  $('signgo').disabled=false;
+});
+$('startgo').addEventListener('click',async()=>{
+  $('startgo').disabled=true;
+  try{
+    const st=await rpc('fotf_start',{p_token:token});
+    if(!gone(st)){if(st.ok)apply(st);else oops('The game is not set up yet. Tell the organiser.')}
+  }catch(e){toast('No connection. Try again.',2600)}
+  $('startgo').disabled=false;
+});
+$('readylb').addEventListener('click',()=>showBoard(false));
+$('readyhow').addEventListener('click',()=>open('how'));
+$('lbbtn').addEventListener('click',()=>{if(token&&S.status!=='none')showBoard(false)});
+$('tabt').addEventListener('click',()=>showBoard(false));
+$('taby').addEventListener('click',()=>showBoard(true));
+$('lbok').addEventListener('click',back);
+$('endok').addEventListener('click',()=>shut('end'));
+$('help').addEventListener('click',()=>{if(!isOpen('sign')&&!isOpen('oops'))open('how')});
+$('ok').addEventListener('click',back);
+$('how').addEventListener('click',e=>{if(e.target.id==='how')back()});
+$('lbv').addEventListener('click',e=>{if(e.target.id==='lbv')back()});
+$('retry').addEventListener('click',()=>{shut('oops');load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token&&!busy&&S.status!=='none'&&performance.now()-lastLoad>20000)load(true)});
+function fit(){const vv=window.visualViewport,h=Math.round(vv?vv.height:innerHeight)||innerHeight;const r=document.documentElement.style;r.setProperty('--vh',h+'px');r.setProperty('--kh',Math.round(Math.min(54,Math.max(36,h*.07)))+'px');size()}
+drawBoard();drawKeys();
+fit();addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
+const ro=new ResizeObserver(size);ro.observe($('wrap'));
+load();
+}
+</script>
+</body>
+</html>
